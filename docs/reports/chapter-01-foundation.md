@@ -16,8 +16,9 @@ schema-valid synthetic end-to-end exchange; blockers recorded.
 | Schema-valid synthetic end-to-end exchange | Partly met | Contract round-trip test (#109); S02 #7 and A04 #10 still open |
 | Blockers recorded | Met by this chapter | Section below |
 
-**Verdict: the gate is not yet passed.** The Cybersecurity track is complete; the
-AI/ML track and the shared contract task have open items, listed below.
+**Verdict: the gate is not yet passed.** All four Cybersecurity tasks are closed,
+with two follow-ups open (B5, B6). The AI/ML track and the shared contract task
+have open items, listed below.
 
 ## What Month 1 delivered
 
@@ -64,7 +65,7 @@ idempotent jobs (PR #113, Month 2 task).
 | B4 | Baseline shortcut: source and era identify the label | Rishitha | #115 (mask source identifiers) and #116 (dataset v1 without source/era shortcuts) |
 | B5 | Microsoft 365 test tenant not provisioned | Darshan | Request remains open; Graph stays experimental (C13) |
 | B6 | QR decoding cut from C02 not formally agreed | Both | Decide at the Month 2 planning review |
-| B7 | Ownership decisions D1–D6 not yet recorded | Both | Fill in ADR 0003; signed agreement before v0.9 Beta |
+| B7 | Ownership decisions D1–D7 and Rishitha's independent-project confirmation not yet recorded | Both | Fill in ADR 0003; signed agreement before v0.9 Beta |
 | B8 | No containment for unknown live URLs | Darshan | By design until C09/C10 pass in Month 3 |
 
 ## Retrospective
