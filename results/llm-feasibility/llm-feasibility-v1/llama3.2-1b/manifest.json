@@ -1,0 +1,84 @@
+{
+  "cold_start_s": 24.935,
+  "command": "python scripts/llm_feasibility.py --config configs/llm-feasibility-v1.json --model llama3.2:1b --hardware-note Intel Iris Xe integrated graphics; Ollama runs on CPU",
+  "config": {
+    "base_url": "http://127.0.0.1:11434",
+    "format_mode": "schema",
+    "max_email_chars": 4000,
+    "model": "llama3.2:1b",
+    "name": "llm-feasibility-v1",
+    "num_ctx": 4096,
+    "prompt_version": "v1",
+    "sample": {
+      "benign": 3,
+      "credential": 4,
+      "impersonation": 3,
+      "legit_urgent": 3,
+      "payment": 4,
+      "urgency": 3
+    },
+    "sample_start_seed": 100,
+    "seed": 42,
+    "temperature": 0.0,
+    "thresholds": {
+      "max_model_memory_gb": 8.0,
+      "max_p95_latency_s": 20.0,
+      "min_phishing_accuracy": 0.85,
+      "min_schema_valid_rate": 0.95
+    },
+    "timeout_s": 120.0
+  },
+  "config_name": "llm-feasibility-v1",
+  "created": "2026-12-14T18:23:56+00:00",
+  "generator_version": "0.1",
+  "hardware": {
+    "cpu": "12th Gen Intel(R) Core(TM) i5-1235U",
+    "gpus_nvidia_smi": [],
+    "logical_cpus": 12,
+    "note": "Intel Iris Xe integrated graphics; Ollama runs on CPU",
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.7",
+    "ram_gb": 8.1
+  },
+  "model": {
+    "details": {
+      "families": [
+        "llama"
+      ],
+      "family": "llama",
+      "format": "gguf",
+      "parameter_size": "1.2B",
+      "parent_model": "",
+      "quantization_level": "Q8_0"
+    },
+    "digest": "baf6a787fdffd633537aa2eb51cfd54cb93ff08e28040095462bb63daf552878",
+    "model": "llama3.2:1b",
+    "ollama_version": "0.40.22",
+    "size_bytes": 1321098329
+  },
+  "prompt_sha256": "c43ae3f4b0322bfd05246f9be94978243487bb5f999ebc1e40a4c29c3bab7724",
+  "prompt_version": "v1",
+  "sample_ids": [
+    "syn-cred-mailbox-full-0100",
+    "syn-cred-mailbox-full-0101",
+    "syn-cred-shared-document-0100",
+    "syn-cred-shared-document-0101",
+    "syn-pay-overdue-invoice-0100",
+    "syn-pay-overdue-invoice-0101",
+    "syn-pay-bank-details-change-0100",
+    "syn-pay-bank-details-change-0101",
+    "syn-imp-parcel-form-0100",
+    "syn-imp-parcel-form-0101",
+    "syn-imp-manager-availability-0100",
+    "syn-urg-final-warning-file-0100",
+    "syn-urg-final-warning-file-0101",
+    "syn-urg-reply-or-close-0100",
+    "syn-ben-team-update-0100",
+    "syn-ben-team-update-0101",
+    "syn-ben-meeting-notes-0100",
+    "syn-lu-password-expiry-0100",
+    "syn-lu-password-expiry-0101",
+    "syn-lu-invoice-due-today-0100"
+  ],
+  "sample_start_seed": 100
+}
