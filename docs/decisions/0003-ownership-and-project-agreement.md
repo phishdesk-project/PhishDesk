@@ -8,7 +8,7 @@
 
 ## Context
 
-S01 asks both owners to review university IP rules, the licence and DCO choice,
+S01 asks both owners to review IP ownership, the licence and DCO choice,
 authorship, account custody, a leave scenario and commercial decisions before the
 Month 1 gate. [governance.md](../governance.md) lists these items as a draft
 checklist and says a written agreement is needed before public launch.
@@ -18,17 +18,19 @@ options, a recommended default and the reason. **Nothing here is agreed until
 both owners write their choice in the Decision column.** No agreement is signed
 by automation, and this file is not a legal contract.
 
-## Precondition: university IP rules
+## Precondition: independent project
 
-Both owners must read their university's student intellectual-property policy
-before choosing anything below. Some universities claim rights in work made with
-university resources, supervision or funding. If the policy claims rights, the
-licence, commercial and custody items may need the university's agreement first.
+PhishDesk is the owners' own independent project. It is not coursework and is
+not built for a university. Each owner confirms this so that no institution or
+employer can claim rights in it later.
 
-| Owner | Policy read (link or reference) | University claims rights? | Date |
+| Owner | Not coursework or a university assignment | No university or employer funding, equipment or paid time used | Date |
 | --- | --- | --- | --- |
 | Darshan | | | |
 | Rishitha | | | |
+
+If either answer changes, for example the project is submitted for credit or
+built on an employer's time, revisit D1, D4 and D6 before relying on them.
 
 ## Decisions
 
@@ -40,11 +42,11 @@ licence, commercial and custody items may need the university's agreement first.
 | D4 | Account, domain and package custody | One holder · both owners | **Both owners hold owner rights** on the GitHub organisation and any domain, PyPI/npm package or container registry. 2FA on, recovery codes stored separately by each owner, no shared passwords. | |
 | D5 | One owner leaves | Work stays · work withdrawn | **Contributed work stays in the project under Apache-2.0.** The leaving owner keeps attribution, hands over account access within an agreed time, and the remaining owner may continue the project. | |
 | D6 | Commercial offers | Either may accept · both must agree | **Both must agree in writing** before accepting funding, a sale, paid support or a commercial licence. Any revenue split is decided before acceptance, not after. | |
-| D7 | Deadlock | As in governance.md | **Keep the existing rule:** write options and a measurable criterion, run a spike of at most one relative working week, then ask the supervisor or agreed neutral mentor. | |
+| D7 | Deadlock | As in governance.md | **Keep the existing rule:** write options and a measurable criterion, run a spike of at most one relative working week, then ask an agreed neutral mentor. | |
 
 ## Timing
 
-- **Month 1 gate (S01):** both owners have read the university policy and filled
+- **Month 1 gate (S01):** both owners have confirmed the independent-project precondition and filled
   in the Decision column. Items still undecided are listed in the chapter 1
   retrospective with an owner and a target phase.
 - **Before v0.9 Beta (S13):** the written agreement covering D1–D6 is signed by
@@ -59,4 +61,4 @@ licence, commercial and custody items may need the university's agreement first.
 - If D4 is accepted, organisation ownership is changed by the owners themselves in
   GitHub settings. No membership, credential or security setting is changed by
   this record.
-- If the university claims rights, this record is revised before any public launch.
+- If the project stops being independent (coursework, university or employer resources), this record is revised before any public launch.

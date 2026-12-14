@@ -96,7 +96,7 @@ idempotent jobs (PR #113, Month 2 task).
 
 ## To close S01
 
-1. Both owners fill in ADR 0003 (policy read, D1–D7).
+1. Both owners fill in ADR 0003 (independent-project confirmation, D1–D7).
 2. Both owners review this chapter and agree the blocker owners and plans.
 3. Decide for A02–A04 and S02: done, or carried into Month 2 on purpose.
 4. Merge this PR with the other owner's approval, then close #6.

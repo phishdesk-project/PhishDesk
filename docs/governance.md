@@ -3,10 +3,11 @@
 Darshan leads Cyber/backend; Rishitha leads AI/ML/React. Each has final say within
 their track; cross-track choices require both. If deadlocked, write options and a
 measurable criterion, run a spike of at most one relative working week and choose
-the option meeting it. If unresolved, ask the supervisor/agreed neutral mentor.
+the option meeting it. If unresolved, ask an agreed neutral mentor.
 
-Before public launch, both must review university student-IP rules and complete a
-written agreement covering ownership/revenue/equity, Apache-2.0 licence choice,
+PhishDesk is the owners' own independent project. Before public launch, both must
+confirm it is not coursework and uses no university or employer resources, and
+complete a written agreement covering ownership/revenue/equity, Apache-2.0 licence choice,
 DCO versus CLA, report/paper authorship, account/domain/package custody, departure
 scenario and commercial offers. This checklist is a draft, not a signed agreement.
 Options, recommended defaults and each owner's recorded choice are in
