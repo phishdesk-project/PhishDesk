@@ -16,6 +16,9 @@ assert len(baseline) == 96, f"v2 baseline must stay at 96 tasks, found {len(base
 assert {t["month"] for t in tasks.values()} == set(range(1, 9))
 assert all(t["lead"] != t["reviewer"] and t["acceptance"] for t in tasks.values())
 assert all(not any(k in t for k in ("start_date", "due_date")) for t in tasks.values())
+STATUSES = {"planned", "in_progress", "in_review", "done"}
+for key, task in tasks.items():
+    assert task["status"] in STATUSES, f"{key} has unknown status {task['status']!r}"
 
 
 def visit(key, ancestors):

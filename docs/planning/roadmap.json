@@ -62,7 +62,7 @@
       "deliverable": "Bootstrap FastAPI, logging, CI and Compose",
       "labels": [],
       "source": "PhishDesk Revised 8-Month Plan (v2), sections 6, 15, 16 and 18",
-      "status": "planned"
+      "status": "done"
     },
     {
       "key": "C02",
@@ -87,7 +87,7 @@
         "security"
       ],
       "source": "PhishDesk Revised 8-Month Plan (v2), sections 6, 15, 16 and 18",
-      "status": "planned"
+      "status": "done"
     },
     {
       "key": "C03",
@@ -109,7 +109,7 @@
       "deliverable": "Add deterministic sender and URL checks",
       "labels": [],
       "source": "PhishDesk Revised 8-Month Plan (v2), sections 6, 15, 16 and 18",
-      "status": "planned"
+      "status": "done"
     },
     {
       "key": "C04",
@@ -133,7 +133,7 @@
         "security"
       ],
       "source": "PhishDesk Revised 8-Month Plan (v2), sections 6, 15, 16 and 18",
-      "status": "planned"
+      "status": "done"
     },
     {
       "key": "A01",
@@ -153,7 +153,7 @@
       "deliverable": "Design labelled data and scripted synthetic corpus",
       "labels": [],
       "source": "PhishDesk Revised 8-Month Plan (v2), sections 6, 15, 16 and 18",
-      "status": "planned"
+      "status": "done"
     },
     {
       "key": "A02",
@@ -175,7 +175,7 @@
       "deliverable": "Train reproducible TF-IDF logistic baseline",
       "labels": [],
       "source": "PhishDesk Revised 8-Month Plan (v2), sections 6, 15, 16 and 18",
-      "status": "planned"
+      "status": "done"
     },
     {
       "key": "A03",
@@ -197,7 +197,7 @@
       "deliverable": "Measure local LLM feasibility and fallback",
       "labels": [],
       "source": "PhishDesk Revised 8-Month Plan (v2), sections 6, 15, 16 and 18",
-      "status": "planned"
+      "status": "done"
     },
     {
       "key": "A04",
@@ -241,7 +241,7 @@
         "docs"
       ],
       "source": "PhishDesk Revised 8-Month Plan (v2), sections 6, 15, 16 and 18",
-      "status": "planned"
+      "status": "in_progress"
     },
     {
       "key": "S02",
@@ -310,7 +310,7 @@
       "deliverable": "Persist cases and run idempotent async jobs",
       "labels": [],
       "source": "PhishDesk Revised 8-Month Plan (v2), sections 7, 15, 16 and 18",
-      "status": "planned"
+      "status": "done"
     },
     {
       "key": "C07",

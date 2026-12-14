@@ -27,7 +27,7 @@ both owners' decisions, are in [gap-analysis-2026-11.md](gap-analysis-2026-11.md
 
 96 issues cover 80 core work packages (ten per phase) and 16 scoped newcomer tasks from Month 2 onward. Each issue has one lead and the other owner as reviewer. Task counts are not estimates of equal effort; rebalance at every planning review. Both retain equal ownership.
 
-Use Backlog -> In progress -> In review -> Done. The live issues/project are the progress record; `roadmap.json` is a source/acceptance baseline, not a live status export. Milestone open/closed counts show release progress. Close only after verified deliverables/cross-review, never because a scaffold exists.
+Use Backlog -> In progress -> In review -> Done. The live issues/project are the progress record. Each task's `status` in `roadmap.json` (`planned`, `in_progress`, `in_review`, `done`) is a snapshot, updated when work merges or at a planning review; if it disagrees with the issue, the issue wins. Acceptance criteria and the rest of each task stay the agreed baseline. Milestone open/closed counts show release progress. Close only after verified deliverables/cross-review, never because a scaffold exists.
 
 The [Roadmap tab](https://github.com/orgs/phishdesk-project/projects/1/views/2) uses a milestone-grouped table because native timeline bars require calendar dates. Keep calendar fields blank. Filter by assignee for personal work; labels show phase/track. Native dependency links plus body references show prerequisites.
 
