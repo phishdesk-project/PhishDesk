@@ -175,7 +175,7 @@
       "deliverable": "Train reproducible TF-IDF logistic baseline",
       "labels": [],
       "source": "PhishDesk Revised 8-Month Plan (v2), sections 6, 15, 16 and 18",
-      "status": "in_review"
+      "status": "done"
     },
     {
       "key": "A03",
@@ -197,7 +197,7 @@
       "deliverable": "Measure local LLM feasibility and fallback",
       "labels": [],
       "source": "PhishDesk Revised 8-Month Plan (v2), sections 6, 15, 16 and 18",
-      "status": "planned"
+      "status": "done"
     },
     {
       "key": "A04",
@@ -241,7 +241,7 @@
         "docs"
       ],
       "source": "PhishDesk Revised 8-Month Plan (v2), sections 6, 15, 16 and 18",
-      "status": "in_review"
+      "status": "in_progress"
     },
     {
       "key": "S02",
