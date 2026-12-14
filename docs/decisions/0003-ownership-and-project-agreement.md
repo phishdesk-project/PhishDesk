@@ -26,7 +26,7 @@ employer can claim rights in it later.
 
 | Owner | Not coursework or a university assignment | No university or employer funding, equipment or paid time used | Date |
 | --- | --- | --- | --- |
-| Darshan | | | |
+| Darshan | Confirmed | Confirmed: no college, university or employer resources used | 2026-12-14 |
 | Rishitha | | | |
 
 If either answer changes, for example the project is submitted for credit or
