@@ -232,7 +232,7 @@
       "package": "docs/governance; docs/reports",
       "dependencies": [],
       "acceptance": [
-        "Both owners review university IP rules, licence/DCO choice, authorship, account custody, leave scenario and commercial decisions; no agreement is signed by automation",
+        "Both owners confirm the project is independent (not coursework, no college, university or employer resources) and review licence/DCO choice, authorship, account custody, leave scenario and commercial decisions; no agreement is signed by automation",
         "Document within-track authority and joint cross-track decisions; deadlock spike is at most one week then neutral mentor",
         "Review C01-C04/A01-A04/S02 evidence; chapter 1 and retrospective record blockers"
       ],
