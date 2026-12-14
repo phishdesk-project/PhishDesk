@@ -1,0 +1,31 @@
+{
+  "decision": "no-go-rules-first",
+  "reasons": [
+    "phishing accuracy 35% < 85%"
+  ],
+  "summary": {
+    "category_correct": 7,
+    "consistent": 17,
+    "failures": {
+      "error": 0,
+      "inconsistent": 3,
+      "invalid_json": 0,
+      "schema_error": 0
+    },
+    "latency_s": {
+      "max": 9.952,
+      "median": 8.203,
+      "p95": 9.612
+    },
+    "model_memory_gb": 2.57,
+    "model_vram_gb": 0.0,
+    "n": 20,
+    "phishing_accuracy": 0.35,
+    "phishing_correct": 7,
+    "schema_valid": 20,
+    "schema_valid_rate": 1.0,
+    "tactics_exact": 3,
+    "tokens_per_s_median": 14.7,
+    "valid_json": 20
+  }
+}

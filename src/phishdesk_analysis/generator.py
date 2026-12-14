@@ -281,7 +281,13 @@ def plan_by_category(
     return plan
 
 
-def write_dataset(config: GeneratorConfig, plan: Plan, eml_dir: Path, records_path: Path) -> int:
+def write_dataset(
+    config: GeneratorConfig,
+    plan: Plan,
+    eml_dir: Path,
+    records_path: Path,
+    start_seed: int = 0,
+) -> int:
     """Write .eml files and a JSONL of records. Replaces previous synthetic output.
 
     The plan says how many emails each family needs. Seeds are tried in order and
@@ -304,9 +310,9 @@ def write_dataset(config: GeneratorConfig, plan: Plan, eml_dir: Path, records_pa
     written = 0
     with open(records_path, "w", encoding="utf-8", newline="\n") as out:
         for family_id, count in needed.items():
-            family, seed, made = families[family_id], 0, 0
+            family, seed, made = families[family_id], start_seed, 0
             while made < count:
-                if seed >= count * 50:
+                if seed - start_seed >= count * 50:
                     raise GeneratorError(
                         f"family '{family_id}' cannot make {count} distinct emails; "
                         "add more template variety or lower the count"
