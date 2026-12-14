@@ -65,7 +65,7 @@ idempotent jobs (PR #113, Month 2 task).
 | B4 | Baseline shortcut: source and era identify the label | Rishitha | #115 (mask source identifiers) and #116 (dataset v1 without source/era shortcuts) |
 | B5 | Microsoft 365 test tenant not provisioned | Darshan | Request remains open; Graph stays experimental (C13) |
 | B6 | QR decoding cut from C02 not formally agreed | Both | Decide at the Month 2 planning review |
-| B7 | Ownership decisions D1–D7 and Rishitha's independent-project confirmation not yet recorded | Both | Fill in ADR 0003; signed agreement before v0.9 Beta |
+| B7 | Rishitha's choices for D1–D7 and independent-project confirmation not yet recorded (Darshan's recorded 2026-12-14) | Rishitha | Fill in ADR 0003; signed agreement before v0.9 Beta |
 | B8 | No containment for unknown live URLs | Darshan | By design until C09/C10 pass in Month 3 |
 
 ## Retrospective
