@@ -134,18 +134,26 @@ Reports: `results/llm-feasibility/llm-feasibility-v1/<model>/report.md`.
 
 | Model | Schema-valid | Phishing correct | Category correct | p95 latency | Cold start | Memory |
 | --- | --- | --- | --- | --- | --- | --- |
-| llama3.2:3b | | | | | | |
-| llama3.2:1b | | | | | | |
-| llama3:latest (8B) | | | | | | |
+| llama3.2:3b (3.2B, Q4_K_M) | 20/20 | 16/20 | 7/20 | 20.9 s | 22.9 s | 2.6 GB |
+| llama3.2:1b (1.2B, Q8_0) | 20/20 | 6/20 | 7/20 | 9.7 s | 24.9 s | 1.5 GB |
+| llama3:latest (8.0B, Q4_0) | 20/20 | 18/20 | 9/20 | 60.4 s | 101.8 s | 5.3 GB |
+
+The v1 changes raised phishing accuracy sharply for the 3B and 8B models, confirming that
+round 1's failure came mainly from the test setup. The 1B model could not use the added
+evidence. Latency rose for the 3B model because the input is longer and the model now
+writes its reasons before its verdict. Category agreement stayed low (7–9/20) for all
+models. With 20 emails, a difference of one email (16/20 versus 17/20) is within
+sampling noise.
 
 ## Decision
 
 | Item | Value |
 | --- | --- |
-| Recommendation from the script (v1, best model) | |
-| **Decision (owners)** | go / go with smaller model / rules-first |
-| Reason | |
-| Decided by, date | |
+| Recommendation from the script (v1) | 8B: go-with-smaller-model (quality met, p95 60.4 s > 20 s); 3B: no-go-rules-first (16/20 < 85%, p95 20.9 s > 20 s); 1B: no-go-rules-first |
+| **Decision (owners)** | **Rules-first fast path**; local LLM as an optional second opinion off the critical path |
+| Reason | No model met all thresholds on CPU-only hardware: the 8B model has the quality but not the speed, the 3B model is close on both but below on both |
+| Follow-up | Rerun v1 on GPU hardware before the Month 2 analyzer work |
+| Decided by, 12-14-2026 | Rishitha, Darshan, 12-14-2026 |
 
 ## Limitations
 

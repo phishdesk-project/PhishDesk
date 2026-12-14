@@ -1,0 +1,31 @@
+{
+  "decision": "go-with-smaller-model",
+  "reasons": [
+    "p95 latency 60.387s > 20.0s"
+  ],
+  "summary": {
+    "category_correct": 9,
+    "consistent": 20,
+    "failures": {
+      "error": 0,
+      "inconsistent": 0,
+      "invalid_json": 0,
+      "schema_error": 0
+    },
+    "latency_s": {
+      "max": 62.304,
+      "median": 44.644,
+      "p95": 60.387
+    },
+    "model_memory_gb": 5.32,
+    "model_vram_gb": 0.0,
+    "n": 20,
+    "phishing_accuracy": 0.9,
+    "phishing_correct": 18,
+    "schema_valid": 20,
+    "schema_valid_rate": 1.0,
+    "tactics_exact": 5,
+    "tokens_per_s_median": 3.0,
+    "valid_json": 20
+  }
+}
