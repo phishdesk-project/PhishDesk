@@ -9,6 +9,8 @@ Before public launch, both must review university student-IP rules and complete 
 written agreement covering ownership/revenue/equity, Apache-2.0 licence choice,
 DCO versus CLA, report/paper authorship, account/domain/package custody, departure
 scenario and commercial offers. This checklist is a draft, not a signed agreement.
+Options, recommended defaults and each owner's recorded choice are in
+[ADR 0003](decisions/0003-ownership-and-project-agreement.md).
 Both should hold appropriate organisation ownership with 2FA and safe recovery;
 no membership, credentials or security settings are changed by this PR.
 

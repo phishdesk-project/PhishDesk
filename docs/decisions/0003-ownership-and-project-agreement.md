@@ -1,0 +1,62 @@
+# 0003 – Ownership and project agreement
+
+**Status:** Proposed. Both owners must review and record a choice for every item below.
+**Date:** 2026-12-14
+**Proposed by:** Darshan (Cybersecurity/backend)
+**Reviewer:** Rishitha (AI/ML)
+**Related issue:** S01 #6
+
+## Context
+
+S01 asks both owners to review university IP rules, the licence and DCO choice,
+authorship, account custody, a leave scenario and commercial decisions before the
+Month 1 gate. [governance.md](../governance.md) lists these items as a draft
+checklist and says a written agreement is needed before public launch.
+
+This record turns that checklist into decisions. For each item it gives the
+options, a recommended default and the reason. **Nothing here is agreed until
+both owners write their choice in the Decision column.** No agreement is signed
+by automation, and this file is not a legal contract.
+
+## Precondition: university IP rules
+
+Both owners must read their university's student intellectual-property policy
+before choosing anything below. Some universities claim rights in work made with
+university resources, supervision or funding. If the policy claims rights, the
+licence, commercial and custody items may need the university's agreement first.
+
+| Owner | Policy read (link or reference) | University claims rights? | Date |
+| --- | --- | --- | --- |
+| Darshan | | | |
+| Rishitha | | | |
+
+## Decisions
+
+| # | Item | Options | Recommended default | Decision (both initial) |
+| --- | --- | --- | --- | --- |
+| D1 | Licence | Keep Apache-2.0 · change before launch | **Keep Apache-2.0.** It is already in `LICENSE`, includes a patent grant and is common for security tooling. Changing later needs every contributor's consent. | |
+| D2 | Contributor terms | DCO (`Signed-off-by`) · CLA · none | **DCO, enforced from the first outside contribution.** No paperwork for contributors; certifies they may submit the code. A CLA is only needed if a future relicence or dual licence is planned. | |
+| D3 | Report and paper authorship | Alphabetical · by track lead · by contribution | **By track lead per chapter, both named on joint chapters.** Each chapter names its lead and reviewer; joint papers list both owners and order by contribution, agreed before drafting. | |
+| D4 | Account, domain and package custody | One holder · both owners | **Both owners hold owner rights** on the GitHub organisation and any domain, PyPI/npm package or container registry. 2FA on, recovery codes stored separately by each owner, no shared passwords. | |
+| D5 | One owner leaves | Work stays · work withdrawn | **Contributed work stays in the project under Apache-2.0.** The leaving owner keeps attribution, hands over account access within an agreed time, and the remaining owner may continue the project. | |
+| D6 | Commercial offers | Either may accept · both must agree | **Both must agree in writing** before accepting funding, a sale, paid support or a commercial licence. Any revenue split is decided before acceptance, not after. | |
+| D7 | Deadlock | As in governance.md | **Keep the existing rule:** write options and a measurable criterion, run a spike of at most one relative working week, then ask the supervisor or agreed neutral mentor. | |
+
+## Timing
+
+- **Month 1 gate (S01):** both owners have read the university policy and filled
+  in the Decision column. Items still undecided are listed in the chapter 1
+  retrospective with an owner and a target phase.
+- **Before v0.9 Beta (S13):** the written agreement covering D1–D6 is signed by
+  both owners outside the repository. The repository records only that it exists
+  and its date, never its private terms.
+
+## Consequences
+
+- If D2 chooses DCO, `CONTRIBUTING.md` must say so and a DCO check is added to CI
+  before the first outside contribution. Neither owner adds `Signed-off-by` on
+  behalf of somebody else.
+- If D4 is accepted, organisation ownership is changed by the owners themselves in
+  GitHub settings. No membership, credential or security setting is changed by
+  this record.
+- If the university claims rights, this record is revised before any public launch.
