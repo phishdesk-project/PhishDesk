@@ -18,6 +18,7 @@ from phishdesk_analysis.llm_feasibility import (
     build_messages,
     check_local,
     decide,
+    email_view,
     evaluate_item,
     hardware,
     load_config,
@@ -270,3 +271,83 @@ def test_outputs_written(tmp_path):
     report = (tmp_path / "report.md").read_text("utf-8")
     assert "tiny:1b" in report and "Recommendation" in report and "4.2 s" in report
     assert json.loads((tmp_path / "manifest.json").read_text())["prompt_sha256"]
+
+
+# --- v1: reasons first, evidence view, fresh sample ------------------------
+
+V1 = CONFIG.model_copy(update={"prompt_version": "v1"})
+
+
+def make_sample(config, tmp_path):
+    from phishdesk_analysis.generator import write_dataset
+    from phishdesk_analysis.records import load_records
+
+    generator = load_generator(ROOT / "data" / "generator")
+    write_dataset(
+        generator,
+        plan_by_category(generator, config.sample),
+        tmp_path / "eml",
+        tmp_path / "r.jsonl",
+        start_seed=config.sample_start_seed,
+    )
+    return load_records(tmp_path / "r.jsonl")
+
+
+def test_v1_config_keeps_thresholds_and_sample_size_but_draws_fresh_emails(tmp_path):
+    v0 = load_config(ROOT / "configs" / "llm-feasibility-v0.json")
+    v1 = load_config(ROOT / "configs" / "llm-feasibility-v1.json")
+    assert v1.prompt_version == "v1" and v1.thresholds == v0.thresholds
+    assert v1.sample == v0.sample and v1.model == v0.model
+    first = {r.id for r in make_sample(v0, tmp_path / "a")}
+    second = {r.id for r in make_sample(v1, tmp_path / "b")}
+    assert len(second) == sum(v1.sample.values()) and not first & second
+
+
+def test_v1_schema_puts_reasons_first():
+    from phishdesk_analysis.llm_feasibility import SCHEMAS
+
+    assert list(SCHEMAS["v1"].model_json_schema()["properties"])[0] == "reasons"
+    assert list(SCHEMAS["v0"].model_json_schema()["properties"])[0] == "is_phishing"
+
+
+def test_v1_request_uses_v1_prompt_and_schema():
+    transport, calls = fake(GOOD)
+    OllamaClient(V1, transport).chat(build_messages("x", 100, "v1"))
+    body = calls[-1][2]
+    assert list(body["format"]["properties"])[0] == "reasons"
+    assert "reasons: 1 to 3 short observations" in body["messages"][0]["content"]
+
+
+def test_v1_reply_is_parsed_and_checked():
+    transport, _ = fake(
+        {"reasons": ["Reply-To differs"], **{k: v for k, v in GOOD.items() if k != "reasons"}}
+    )
+    item = evaluate_item(OllamaClient(V1, transport), record(), "email text")
+    assert item.status == "ok" and item.parsed["reasons"] == ["Reply-To differs"]
+
+
+def test_email_view_v1_adds_headers_and_evidence(tmp_path):
+    rec = next(
+        r
+        for r in make_sample(load_config(ROOT / "configs" / "llm-feasibility-v1.json"), tmp_path)
+        if r.template_family == "pay-overdue-invoice"
+    )
+    data = (tmp_path / "eml" / f"{rec.id}.eml").read_bytes()
+    v1 = email_view(data, "v1")
+    assert v1.startswith("From: ") and "\nReply-To: " in v1 and "\nEvidence:\n" in v1
+    assert "Reply-To domain differs from sender domain: yes" in v1
+    assert "Sender domain differs from recipient's domain: yes" in v1
+    assert "Attachments: invoice_" in v1
+    v0 = email_view(data, "v0")
+    assert not v0.startswith("From:") and "Evidence:" not in v0
+
+
+def test_email_view_v1_for_internal_legitimate_mail(tmp_path):
+    rec = next(
+        r
+        for r in make_sample(load_config(ROOT / "configs" / "llm-feasibility-v1.json"), tmp_path)
+        if r.template_family == "lu-password-expiry"
+    )
+    view = email_view((tmp_path / "eml" / f"{rec.id}.eml").read_bytes(), "v1")
+    assert "Sender domain differs from recipient's domain: no" in view
+    assert "Link domains: none" in view and "Attachments: none" in view

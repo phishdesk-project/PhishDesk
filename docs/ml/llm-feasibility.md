@@ -96,19 +96,55 @@ The owners confirm the final decision in this document (below).
 - The model only returns an analysis. Its output never triggers or authorises a mailbox
   action.
 
-## Results and decision
+## Round 1 (v0) results
 
-Fill in from the generated `report.md` (do not copy numbers by hand without the file).
+Laptop: 12th Gen Intel Core i5-1235U (12 logical CPUs), 8.1 GB RAM, Intel Iris Xe
+integrated graphics (not used by Ollama; inference on CPU), Windows 11, Ollama 0.40.22.
+Reports: `results/llm-feasibility/llm-feasibility-v0/<model>/report.md`.
+
+| Model | Schema-valid | Phishing correct | Category correct | p95 latency | Cold start | Memory |
+| --- | --- | --- | --- | --- | --- | --- |
+| llama3.2:3b (3.2B, Q4_K_M) | 20/20 | 7/20 | 7/20 | 9.6 s | 11.2 s | 2.6 GB |
+| llama3.2:1b (1.2B, Q8_0) | 20/20 | 8/20 | 3/20 | 6.1 s | 10.7 s | 1.5 GB |
+
+Validity, latency and memory met the thresholds; quality did not. With 14 phishing and
+6 legitimate emails, calling everything legitimate would score 6/20, so both models were
+barely better than that. The models' reasons showed why:
+
+- they often listed real red flags (a possibly malicious attachment, an unexplained
+  payment demand) and still concluded "legitimate": the schema asked for the verdict
+  before the reasons, so the verdict was fixed before any reasoning;
+- they never saw the sender's address, so they judged senders by the names in the text;
+- they treated placeholder domains such as `hollowmere-verify.test` as trustworthy.
+
+## Round 2 (v1)
+
+One revision of the test setup, not of the model or the thresholds:
+
+| Change | Why |
+| --- | --- |
+| `reasons` is the first field of the output schema | The model writes its observations before committing to a verdict |
+| Input starts with From, Reply-To, To, Subject and an evidence block: link domains, attachment names, Reply-To vs sender domain, sender vs recipient domain, links vs sender domain | Gives the model the evidence the real pipeline will supply (Evidence v1) |
+| Prompt asks for evidence-based reasons, forbids mentioning links or attachments that are not listed, and says `.example`/`.test` are placeholders to judge like ordinary domains | Addresses the reasoning failures seen in round 1 |
+| Fresh sample: same 20 per-category counts, generator seeds from 100 | Avoids tuning the prompt to the round 1 emails |
+| Thresholds unchanged | The go/no-go criteria were agreed before round 1 |
+
+Command: `python scripts/llm_feasibility.py --config configs/llm-feasibility-v1.json [--model ...]`.
+Reports: `results/llm-feasibility/llm-feasibility-v1/<model>/report.md`.
+
+| Model | Schema-valid | Phishing correct | Category correct | p95 latency | Cold start | Memory |
+| --- | --- | --- | --- | --- | --- | --- |
+| llama3.2:3b | | | | | | |
+| llama3.2:1b | | | | | | |
+| llama3:latest (8B) | | | | | | |
+
+## Decision
 
 | Item | Value |
 | --- | --- |
-| Model (name, size, quantisation, digest) | |
-| Hardware (CPU, RAM, GPU/VRAM, OS) | |
-| Schema-valid / phishing correct / category correct | |
-| Latency median / p95; cold start | |
-| Model memory | |
-| Recommendation from the script | |
+| Recommendation from the script (v1, best model) | |
 | **Decision (owners)** | go / go with smaller model / rules-first |
+| Reason | |
 | Decided by, date | |
 
 ## Limitations

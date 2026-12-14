@@ -3,6 +3,7 @@
 Usage (from the repo root, with Ollama running and the model pulled):
   python scripts/llm_feasibility.py
   python scripts/llm_feasibility.py --model qwen2.5:3b --hardware-note "laptop, no GPU"
+  python scripts/llm_feasibility.py --config configs/llm-feasibility-v1.json
 
 Writes results/llm-feasibility/<config>/<model>/: report.md, metrics.json,
 manifest.json and outputs.jsonl. Only synthetic emails are sent, to a local endpoint.
@@ -16,7 +17,6 @@ from pathlib import Path
 
 from _common import ROOT
 
-from phishdesk_analysis.corpus import parse_email, plain_text
 from phishdesk_analysis.generator import GENERATOR_VERSION, plan_by_category, write_dataset
 from phishdesk_analysis.generator import load_config as load_generator
 from phishdesk_analysis.llm_feasibility import (
@@ -24,6 +24,7 @@ from phishdesk_analysis.llm_feasibility import (
     OllamaClient,
     check_local,
     decide,
+    email_view,
     evaluate_item,
     hardware,
     load_config,
@@ -62,10 +63,13 @@ def main() -> int:
                 plan_by_category(generator, config.sample),
                 Path(tmp) / "eml",
                 Path(tmp) / "records.jsonl",
+                start_seed=config.sample_start_seed,
             )
             records = load_records(Path(tmp) / "records.jsonl")
             texts = {
-                r.id: plain_text(parse_email((Path(tmp) / "eml" / f"{r.id}.eml").read_bytes()))
+                r.id: email_view(
+                    (Path(tmp) / "eml" / f"{r.id}.eml").read_bytes(), config.prompt_version
+                )
                 for r in records
             }
 
