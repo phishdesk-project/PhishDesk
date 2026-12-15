@@ -4,6 +4,19 @@
       "Attachment": {
         "additionalProperties": false,
         "properties": {
+          "content_type": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content Type"
+          },
           "filename": {
             "maxLength": 255,
             "minLength": 1,
@@ -148,9 +161,7 @@
           "missing_evidence": {
             "default": [],
             "items": {
-              "maxLength": 2000,
-              "minLength": 1,
-              "type": "string"
+              "$ref": "#/components/schemas/MissingEvidence"
             },
             "maxItems": 100,
             "title": "Missing Evidence",
@@ -208,6 +219,18 @@
             "maxLength": 1000,
             "title": "Subject",
             "type": "string"
+          },
+          "to_address": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To Address"
           }
         },
         "required": [
@@ -285,6 +308,19 @@
       "Link": {
         "additionalProperties": false,
         "properties": {
+          "display_text": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Text"
+          },
           "id": {
             "maxLength": 200,
             "minLength": 1,
@@ -304,6 +340,37 @@
           "value"
         ],
         "title": "Link",
+        "type": "object"
+      },
+      "MissingEvidence": {
+        "additionalProperties": false,
+        "description": "A check that did not run or did not finish (C7), e.g. ``sandbox.timeout``.",
+        "properties": {
+          "code": {
+            "maxLength": 200,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Code",
+            "type": "string"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "MissingEvidence",
         "type": "object"
       },
       "ModelSignal": {

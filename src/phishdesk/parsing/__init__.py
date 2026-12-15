@@ -9,6 +9,7 @@ from pathlib import Path
 from uuid import UUID
 
 from phishdesk.contracts import EvidenceV1
+from phishdesk.contracts.v1 import MissingEvidence
 
 
 @dataclass(frozen=True)
@@ -46,7 +47,10 @@ def _failure(case_id: UUID, state: str) -> EvidenceV1:
         subject="",
         from_address="",
         body_text="",
-        missing_evidence=(state, "authentication.not_checked", "sandbox.not_run", "qr.not_run"),
+        missing_evidence=tuple(
+            MissingEvidence(code=code)
+            for code in (state, "authentication.not_checked", "sandbox.not_run", "qr.not_run")
+        ),
     )
 
 

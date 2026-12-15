@@ -29,7 +29,7 @@ from phishdesk.contracts import EvidenceV1, VerdictV1, validate_exchange
 # Reason is not re-exported from phishdesk.contracts, but an analyser cannot build a
 # Verdict without it. Imported from the versioned module here rather than widening the
 # package surface, which is a contract change and belongs to S02.
-from phishdesk.contracts.v1 import Reason
+from phishdesk.contracts.v1 import MissingEvidence, Reason
 from phishdesk_analysis.records import PHISHING_CATEGORIES, Category
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -95,7 +95,7 @@ def stub_analyse(evidence: EvidenceV1) -> VerdictV1:
         )
 
     # Missing evidence must surface as uncertainty, never be silently dropped.
-    uncertainty = tuple(evidence.missing_evidence[:99])
+    uncertainty = evidence.missing_codes[:99]
     if evidence.sandbox_state != "succeeded":
         uncertainty = uncertainty + ("No sandbox evidence was available for this message.",)
 
@@ -192,7 +192,7 @@ def test_analyser_cannot_cite_evidence_that_does_not_exist():
 def test_missing_evidence_must_surface_as_uncertainty():
     """Gaps in evidence have to reach the analyst, not be quietly absorbed."""
     evidence = evidence_for(MIME_FILES[0], plain_context()).model_copy(
-        update={"missing_evidence": ("Domain age was not available.",)}
+        update={"missing_evidence": (MissingEvidence(code="domain_age.not_available"),)}
     )
     silent = stub_analyse(evidence).model_copy(update={"uncertainty": ()})
     with pytest.raises(ValueError, match="Missing evidence requires visible uncertainty"):

@@ -18,7 +18,7 @@ def main() -> None:
     for index, path in enumerate(paths, 1):
         evidence = check_eml(path.read_bytes(), case_id=UUID(int=index), context=context)
         if {"parser.timeout", "parser.worker_failed", "parser.malformed"}.intersection(
-            evidence.missing_evidence
+            evidence.missing_codes
         ):
             raise SystemExit("Fixture parser failed")
         # Scripted integration fixture, never an AI or production triage decision.
@@ -34,7 +34,7 @@ def main() -> None:
                     ),
                 ),
             ),
-            uncertainty=evidence.missing_evidence,
+            uncertainty=evidence.missing_codes,
         )
         validate_exchange(evidence, verdict)
         summaries.append(
@@ -44,7 +44,7 @@ def main() -> None:
                 "checks": sorted({f.check for f in evidence.findings}),
                 "findings": len(evidence.findings),
                 "authentication": [a.model_dump(exclude={"id"}) for a in evidence.authentication],
-                "missing_evidence": evidence.missing_evidence,
+                "missing_evidence": evidence.missing_codes,
                 "exchange_valid": True,
             }
         )

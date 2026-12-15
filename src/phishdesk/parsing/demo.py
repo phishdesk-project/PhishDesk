@@ -19,7 +19,7 @@ def main() -> None:
     for index, path in enumerate(paths, 1):
         evidence = parse_eml_file(path, case_id=UUID(int=index))
         if {"parser.timeout", "parser.worker_failed", "parser.malformed"}.intersection(
-            evidence.missing_evidence
+            evidence.missing_codes
         ):
             raise SystemExit("Fixture worker failed")
         summaries.append(
@@ -28,7 +28,7 @@ def main() -> None:
                 "body_bytes": len(evidence.body_text.encode("utf-8")),
                 "links": len(evidence.links),
                 "attachments": len(evidence.attachments),
-                "missing_evidence": evidence.missing_evidence,
+                "missing_evidence": evidence.missing_codes,
             }
         )
     print(

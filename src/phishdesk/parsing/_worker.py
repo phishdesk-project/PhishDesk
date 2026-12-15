@@ -16,7 +16,7 @@ from html.parser import HTMLParser
 from uuid import UUID
 
 from phishdesk.contracts import EvidenceV1
-from phishdesk.contracts.v1 import Attachment, Link
+from phishdesk.contracts.v1 import Attachment, Link, MissingEvidence
 from phishdesk.parsing import ParseLimits, _failure
 
 URL = re.compile(r"https?://[^\s<>\"']+", re.IGNORECASE)
@@ -36,7 +36,7 @@ class Budget:
         self.decoded = 0
         self.body = bytearray()
         self.links: list[Link] = []
-        self.seen: set[str] = set()
+        self.seen: dict[str, int] = {}
         self.attachments: list[Attachment] = []
 
     def note(self, code: str) -> None:
@@ -48,20 +48,33 @@ class Budget:
             self.note("parser.timeout")
             raise Stopped
 
-    def link(self, value: str) -> None:
+    def link(self, value: str) -> int | None:
+        """Record a link once; return its index, or None if it was not kept."""
         self.tick()
         if not value.lower().startswith(("http://", "https://")):
-            return
+            return None
         if len(value) > 4096:
             self.note("parser.url_bytes")
-            return
+            return None
         if value in self.seen:
-            return
+            return self.seen[value]
         if len(self.links) >= self.limits.links:
             self.note("parser.links")
-            return
-        self.seen.add(value)
+            return None
+        self.seen[value] = len(self.links)
         self.links.append(Link(id=f"link.{len(self.links) + 1}", value=value))
+        return self.seen[value]
+
+    def label(self, index: int, text: str) -> None:
+        """Keep the first non-empty text shown for a link (untrusted, display only)."""
+        text = " ".join(text.split())
+        link = self.links[index]
+        if not text or link.display_text is not None:
+            return
+        if len(text) > 2000:
+            self.note("parser.link_text_bytes")
+            text = text[:2000]
+        self.links[index] = Link(id=link.id, value=link.value, display_text=text)
 
     def text(self, value: str) -> None:
         encoded = value.encode("utf-8", errors="replace")
@@ -78,6 +91,10 @@ class HTMLText(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.budget = budget
         self.hidden = 0
+        # Index of the link whose <a> element is open, and the text seen inside it.
+        self.anchor: int | None = None
+        self.anchor_text: list[str] = []
+        self.anchor_chars = 0
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         self.budget.tick()
@@ -85,18 +102,38 @@ class HTMLText(HTMLParser):
             self.hidden += 1
         for name, value in attrs:
             if name in {"href", "src", "action"} and value:
-                self.budget.link(value)
+                index = self.budget.link(value)
+                if tag == "a" and name == "href":
+                    self.close_anchor()
+                    self.anchor = index
         if tag in {"br", "p", "div", "li"}:
             self.budget.text("\n")
 
     def handle_endtag(self, tag: str) -> None:
         if tag in {"script", "style"}:
             self.hidden = max(0, self.hidden - 1)
+        if tag == "a":
+            self.close_anchor()
+
+    def close_anchor(self) -> None:
+        if self.anchor is not None:
+            self.budget.label(self.anchor, "".join(self.anchor_text))
+        self.anchor = None
+        self.anchor_text = []
+        self.anchor_chars = 0
+
+    def close(self) -> None:
+        super().close()
+        self.close_anchor()
 
     def handle_data(self, data: str) -> None:
         self.budget.tick()
         if not self.hidden:
             self.budget.text(data)
+            if self.anchor is not None and self.anchor_chars <= 2000:
+                # Bounded: only enough text to fill the 2000-character field.
+                self.anchor_text.append(data[: 2001 - self.anchor_chars])
+                self.anchor_chars += len(data)
             for match in URL.finditer(data):
                 self.budget.link(match.group())
 
@@ -159,6 +196,7 @@ def headers(raw: bytes, budget: Budget) -> tuple[Message, bytes] | None:
             "Subject",
             "From",
             "Reply-To",
+            "To",
             "Content-Type",
             "Content-Transfer-Encoding",
             "Content-Disposition",
@@ -235,6 +273,7 @@ def parse(data: bytes, case_id: UUID, limits: ParseLimits) -> EvidenceV1:
     budget = Budget(limits)
     subject = sender = ""
     reply_to: str | None = None
+    to_address: str | None = None
     stack = [(data, 0)]
     try:
         while stack:
@@ -255,6 +294,7 @@ def parse(data: bytes, case_id: UUID, limits: ParseLimits) -> EvidenceV1:
                 subject = header_text(str(message.get("Subject", "")), 1000, budget)
                 sender = header_text(str(message.get("From", "")), 1000, budget)
                 reply_to = header_text(str(message.get("Reply-To", "")), 1000, budget) or None
+                to_address = header_text(str(message.get("To", "")), 1000, budget) or None
                 if not subject:
                     budget.note("message.subject_missing")
                 if not sender:
@@ -296,6 +336,7 @@ def parse(data: bytes, case_id: UUID, limits: ParseLimits) -> EvidenceV1:
                         filename=name,
                         size_bytes=len(decoded),
                         sha256=hashlib.sha256(decoded).hexdigest(),
+                        content_type=content_type[:255],
                     )
                 )
                 budget.note("attachments.content_not_inspected")
@@ -332,10 +373,11 @@ def parse(data: bytes, case_id: UUID, limits: ParseLimits) -> EvidenceV1:
         subject=subject,
         from_address=sender,
         reply_to=reply_to,
+        to_address=to_address,
         body_text=bytes(budget.body).decode("utf-8", errors="ignore"),
         links=tuple(budget.links),
         attachments=tuple(budget.attachments),
-        missing_evidence=tuple(budget.missing),
+        missing_evidence=tuple(MissingEvidence(code=code) for code in budget.missing),
     )
 
 
