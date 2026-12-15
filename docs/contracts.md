@@ -1,5 +1,9 @@
 # Draft shared contracts
 
+**Status:** Draft v1, under review in [ADR 0004](decisions/0004-contracts-v1.md) (S02 #7).
+It becomes frozen v1 once both owners have recorded their decisions and any agreed
+changes are merged.
+
 Source: revised v2 plan, section 4. Both owners must review before treating v1 as
 frozen. Models live in `src/phishdesk/contracts/v1.py`; generated JSON Schemas in
 `contracts/v1/`; synthetic exchange fixtures in `examples/fixtures/`.
