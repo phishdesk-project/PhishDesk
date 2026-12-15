@@ -72,11 +72,26 @@ For Rishitha's dashboard development:
 uvicorn phishdesk.api.app:app --host 127.0.0.1 --port 8000 --no-access-log --log-config deploy/logging.json
 ```
 
-Open `http://127.0.0.1:8000/docs`. Available routes are `/health`,
-`/v1/demo/evidence` and `/v1/demo/verdict`. The [OpenAPI snapshot](docs/api/openapi.json)
-and [JSON fixtures](examples/fixtures) can be used without a running backend.
-This mock has no authentication: bind to loopback and use synthetic fixtures only.
-The real case API and React implementation remain planned issues.
+Open `http://127.0.0.1:8000/docs`. The mock serves the case API from fixtures:
+`POST /v1/cases` (a `message/rfc822` body), `GET /v1/cases/{id}`, `/status` and
+`/reply`, plus `/health` and `/v1/demo/*`. Fixture cases
+`00000000-0000-4000-8000-00000000000{1,2,3}` are succeeded, queued and failed.
+The [OpenAPI snapshot](docs/api/openapi.json) and [JSON fixtures](examples/fixtures),
+including [case responses](examples/fixtures/cases), can be used without a running
+backend. The mock ignores the bearer token: bind to loopback, synthetic data only.
+
+The live case API stores cases in PostgreSQL and queues parse jobs on Redis. It
+needs the worker running (`dramatiq phishdesk.worker.main`) and these variables,
+kept out of tracked files: `PHISHDESK_API_TOKEN` (at least 32 characters, sent as
+`Authorization: Bearer <token>`), `PHISHDESK_DATABASE_URL`, `PHISHDESK_REDIS_URL`.
+
+```sh
+uvicorn phishdesk.api.live:app --host 127.0.0.1 --port 8000 --no-access-log --log-config deploy/logging.json
+```
+
+The shared token is interim until SEC01 (users and roles); TLS is SEC04. Until C08
+(retention, delete-case) and SEC05 (encryption at rest) are done, submit synthetic
+messages only. Verdicts stay `null` for live cases until A06 produces them.
 
 Use the logging configuration above for the mock server. It writes JSON metadata
 only (UTC timestamp, level, generic runtime event). Messages, arguments, extras,

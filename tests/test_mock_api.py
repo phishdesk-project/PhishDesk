@@ -15,4 +15,5 @@ def test_mock_exchange_and_no_actions():
             VerdictV1.model_validate_json(verdict.text),
         )
         assert client.post("/v1/actions", json={"execute": True}).status_code == 404
-        assert client.get("/v1/cases").status_code == 404
+        # Case routes exist now, but there is no route that lists cases.
+        assert client.get("/v1/cases").status_code == 405

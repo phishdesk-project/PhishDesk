@@ -4,7 +4,10 @@ import argparse
 import json
 from pathlib import Path
 
+from fastapi.testclient import TestClient
+
 from phishdesk.api.app import app
+from phishdesk.api.backend import FIXTURE_FAILED, FIXTURE_QUEUED, FIXTURE_SUCCEEDED
 from phishdesk.contracts import ActionRequestV1, EvidenceV1, VerdictV1
 from phishdesk.demo import fixture_exchange
 
@@ -26,6 +29,18 @@ def main() -> None:
     outputs["examples/fixtures/evidence.json"] = evidence.model_dump(mode="json")
     outputs["examples/fixtures/verdict.json"] = verdict.model_dump(mode="json")
     outputs["docs/api/openapi.json"] = app.openapi()
+    # Case API responses for the dashboard, one per job state, taken from the mock.
+    with TestClient(app) as client:
+        for state, case_id in [
+            ("succeeded", FIXTURE_SUCCEEDED),
+            ("queued", FIXTURE_QUEUED),
+            ("failed", FIXTURE_FAILED),
+        ]:
+            for kind, suffix in [("case", ""), ("status", "/status"), ("reply", "/reply")]:
+                response = client.get(f"/v1/cases/{case_id}{suffix}")
+                outputs[f"examples/fixtures/cases/{state}-{kind}.json"] = response.json()
+        missing = client.get("/v1/cases/00000000-0000-4000-8000-0000000000ff")
+        outputs["examples/fixtures/cases/error-not-found.json"] = missing.json()
     stale = []
     for path, value in outputs.items():
         target = root / path

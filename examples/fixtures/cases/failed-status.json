@@ -1,0 +1,8 @@
+{
+  "attempts": 3,
+  "case_id": "00000000-0000-4000-8000-000000000003",
+  "error_code": "job.exception",
+  "job_id": "fc75e9c0-e488-595b-bde6-6102ac6bbade",
+  "max_attempts": 3,
+  "state": "failed"
+}

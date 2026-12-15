@@ -288,6 +288,58 @@ def job_status(session: Session, job_id: uuid.UUID) -> JobStatus | None:
     return JobStatus(row.id, row.case_id, row.state, row.attempts, row.max_attempts, row.error_code)
 
 
+@dataclass(frozen=True)
+class CaseRecord:
+    """A case and its parse job, without the raw message."""
+
+    case_id: uuid.UUID
+    source: str
+    raw_sha256: str
+    created_at: datetime
+    job: JobStatus
+    # Evidence v1 as stored by the parse job; None until the job succeeds.
+    result: dict[str, Any] | None
+
+
+def case_record(session: Session, case_id: uuid.UUID) -> CaseRecord | None:
+    """One query that never selects the raw message bytes."""
+    row = (
+        session.execute(
+            select(
+                CaseRow.id.label("case_id"),
+                CaseRow.source,
+                CaseRow.raw_sha256,
+                CaseRow.created_at,
+                JobRow.id.label("job_id"),
+                JobRow.state,
+                JobRow.attempts,
+                JobRow.max_attempts,
+                JobRow.error_code,
+                JobRow.result,
+            )
+            .join(JobRow, and_(JobRow.case_id == CaseRow.id, JobRow.kind == JobKind.PARSE))
+            .where(CaseRow.id == case_id)
+        )
+        .mappings()
+        .one_or_none()
+    )
+    if row is None:
+        return None
+    state = JobState(row["state"])
+    job = JobStatus(
+        row["job_id"],
+        row["case_id"],
+        state,
+        row["attempts"],
+        row["max_attempts"],
+        row["error_code"],
+    )
+    result = row["result"] if state is JobState.SUCCEEDED else None
+    return CaseRecord(
+        row["case_id"], row["source"], row["raw_sha256"], row["created_at"], job, result
+    )
+
+
 def requeue_orphans(session: Session, *, older_than_seconds: float) -> list[uuid.UUID]:
     """Queued jobs untouched for a while, for re-sending if the broker lost them.
 
