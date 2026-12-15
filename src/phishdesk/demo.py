@@ -4,7 +4,7 @@ import json
 from uuid import UUID
 
 from phishdesk.contracts import EvidenceV1, VerdictV1, validate_exchange
-from phishdesk.contracts.v1 import Finding, Reason
+from phishdesk.contracts.v1 import Finding, MissingEvidence, Reason
 
 
 def fixture_exchange() -> tuple[EvidenceV1, VerdictV1]:
@@ -25,7 +25,12 @@ def fixture_exchange() -> tuple[EvidenceV1, VerdictV1]:
                 evidence_refs=("message.subject",),
             ),
         ),
-        missing_evidence=("Authentication and sandbox checks have not run",),
+        missing_evidence=(
+            MissingEvidence(
+                code="authentication.not_checked", detail="Authentication checks have not run"
+            ),
+            MissingEvidence(code="sandbox.not_run", detail="Sandbox checks have not run"),
+        ),
     )
     verdict = VerdictV1(
         case_id=case_id,

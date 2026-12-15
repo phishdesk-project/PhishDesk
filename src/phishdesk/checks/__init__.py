@@ -10,7 +10,14 @@ from uuid import UUID
 from pydantic import Field, model_validator
 
 from phishdesk.contracts import EvidenceV1
-from phishdesk.contracts.v1 import AuthenticationSignal, Contract, Finding, Identifier, Risk
+from phishdesk.contracts.v1 import (
+    AuthenticationSignal,
+    Contract,
+    Finding,
+    Identifier,
+    MissingEvidence,
+    Risk,
+)
 from phishdesk.parsing import ParseLimits, parse_eml
 
 Domain = Annotated[str, Field(min_length=1, max_length=253)]
@@ -104,23 +111,13 @@ class _Budget:
     def __init__(self, evidence: EvidenceV1) -> None:
         self.findings = list(evidence.findings)
         self.missing = list(evidence.missing_evidence)
-        self.ids = {"message.subject", "message.body_text", "sender.from_address"}
-        self.ids.update(
-            x.id
-            for x in (
-                *evidence.authentication,
-                *evidence.links,
-                *evidence.attachments,
-                *evidence.sandbox_artifacts,
-                *evidence.findings,
-            )
-        )
+        self.ids = evidence.reference_ids()
 
     def note(self, code: str) -> None:
-        if code not in self.missing:
+        if all(item.code != code for item in self.missing):
             if len(self.missing) == 100:
                 raise ValueError("No Evidence v1 capacity to record C03 uncertainty")
-            self.missing.append(code)
+            self.missing.append(MissingEvidence(code=code))
 
     def identifier(self, prefix: str) -> str:
         index = 1

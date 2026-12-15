@@ -36,9 +36,9 @@ def test_twenty_fixtures_through_public_worker(path):
     assert evidence.case_id == CASE and evidence.source == "synthetic"
     assert evidence.authentication == () and evidence.findings == ()
     assert evidence.sandbox_state == "not_run"
-    assert "qr.not_run" in evidence.missing_evidence
+    assert "qr.not_run" in evidence.missing_codes
     assert not any(
-        s in evidence.missing_evidence
+        s in evidence.missing_codes
         for s in ("parser.worker_failed", "parser.timeout", "parser.malformed")
     )
 
@@ -85,7 +85,7 @@ def test_multipart_html_and_hashes():
     ],
 )
 def test_explicit_failure_states(prefix, state):
-    assert state in sample(prefix).missing_evidence
+    assert state in sample(prefix).missing_codes
 
 
 def test_message_size_rejected_before_worker(monkeypatch):
@@ -97,7 +97,7 @@ def test_message_size_rejected_before_worker(monkeypatch):
         "parser.message_bytes"
         in parse_eml(
             b"x" * 17, case_id=CASE, limits=replace(ParseLimits(), message_bytes=16)
-        ).missing_evidence
+        ).missing_codes
     )
 
 
@@ -108,11 +108,11 @@ def test_file_read_size_and_missing(tmp_path):
         "parser.message_bytes"
         in parse_eml_file(
             path, case_id=CASE, limits=replace(ParseLimits(), message_bytes=10)
-        ).missing_evidence
+        ).missing_codes
     )
     assert (
         "parser.file_unavailable"
-        in parse_eml_file(tmp_path / "missing", case_id=CASE).missing_evidence
+        in parse_eml_file(tmp_path / "missing", case_id=CASE).missing_codes
     )
 
 
@@ -141,7 +141,7 @@ def test_file_read_size_and_missing(tmp_path):
 )
 def test_resource_and_decoding_limits(data, limits, state):
     result = local(data, **limits)
-    assert state in result.missing_evidence
+    assert state in result.missing_codes
     assert len(result.body_text.encode()) <= limits.get("body_bytes", 100_000)
 
 
@@ -154,11 +154,11 @@ def mixed(parts):
 
 def test_part_and_attachment_limits():
     result = local(mixed([mail()] * 10), parts=3)
-    assert "parser.parts" in result.missing_evidence
+    assert "parser.parts" in result.missing_codes
     assert result.body_text.count("Lab") == 2
     attachment = mail(b"lab", b'Content-Disposition: attachment; filename="lab.txt"\r\n')
     result = local(mixed([attachment] * 5), attachments=2)
-    assert len(result.attachments) == 2 and "parser.attachments" in result.missing_evidence
+    assert len(result.attachments) == 2 and "parser.attachments" in result.missing_codes
 
 
 def test_deep_nesting_is_stopped_before_recursive_parse():
@@ -166,14 +166,14 @@ def test_deep_nesting_is_stopped_before_recursive_parse():
     for _ in range(100):
         data = mail(data, b"Content-Type: message/rfc822\r\n")
     result = local(data, depth=3)
-    assert "parser.depth" in result.missing_evidence
+    assert "parser.depth" in result.missing_codes
     assert result.body_text == ""
-    assert "parser.depth" in parse_eml(data, case_id=CASE).missing_evidence
+    assert "parser.depth" in parse_eml(data, case_id=CASE).missing_codes
 
 
 def test_nested_malformed_multipart():
     nested = mixed([mail(b"broken", b"Content-Type: multipart/mixed; boundary=missing\r\n")])
-    assert "parser.boundary_incomplete" in local(nested).missing_evidence
+    assert "parser.boundary_incomplete" in local(nested).missing_codes
 
 
 def test_deep_multipart_and_exact_part_ceiling():
@@ -184,22 +184,22 @@ def test_deep_multipart_and_exact_part_ceiling():
             b"--" + boundary + b"\r\n" + data + b"\r\n--" + boundary + b"--\r\n",
             b"Content-Type: multipart/mixed; boundary=" + boundary + b"\r\n",
         )
-    assert "parser.depth" in local(data, depth=3).missing_evidence
+    assert "parser.depth" in local(data, depth=3).missing_codes
     exact = local(mixed([mail(), mail()]), parts=3)
-    assert "parser.parts" not in exact.missing_evidence
+    assert "parser.parts" not in exact.missing_codes
     assert exact.body_text.count("Lab") == 2
 
 
 def test_attachment_omission_never_presents_partial_hash():
     extra = b'Content-Disposition: attachment; filename="lab.txt"\r\n'
     oversized = local(mixed([mail(b"abcdef", extra)]), part_bytes=5)
-    assert oversized.attachments == () and "parser.part_bytes" in oversized.missing_evidence
+    assert oversized.attachments == () and "parser.part_bytes" in oversized.missing_codes
     invalid = local(mixed([mail(b"%%%", extra + b"Content-Transfer-Encoding: base64\r\n")]))
-    assert invalid.attachments == () and "parser.transfer_invalid" in invalid.missing_evidence
+    assert invalid.attachments == () and "parser.transfer_invalid" in invalid.missing_codes
     aggregate = local(mixed([mail(b"abc", extra)] * 3), decoded_bytes=5)
     assert len(aggregate.attachments) == 1
     assert aggregate.attachments[0].sha256 == hashlib.sha256(b"abc").hexdigest()
-    assert "parser.decoded_bytes" in aggregate.missing_evidence
+    assert "parser.decoded_bytes" in aggregate.missing_codes
 
 
 def test_binary_attachment_preserves_its_own_final_crlf():
@@ -212,7 +212,7 @@ def test_binary_attachment_preserves_its_own_final_crlf():
 
 def test_real_worker_timeout():
     result = parse_eml(mail(), case_id=CASE, limits=replace(ParseLimits(), timeout_seconds=0.001))
-    assert result.missing_evidence[0] == "parser.timeout"
+    assert result.missing_codes[0] == "parser.timeout"
     assert result.body_text == ""
 
 
@@ -237,7 +237,7 @@ def test_worker_failure_is_static(monkeypatch, caplog):
     )
     result = parse_eml(mail(canary.encode()), case_id=CASE)
     assert canary not in result.model_dump_json() + caplog.text
-    assert "parser.worker_failed" in result.missing_evidence
+    assert "parser.worker_failed" in result.missing_codes
 
 
 def test_offline_worker_core_and_inert_content(monkeypatch, caplog, tmp_path):
@@ -287,5 +287,5 @@ def test_private_worker_rechecks_size():
         capture_output=True,
         check=True,
     )
-    assert "parser.message_bytes" in EvidenceV1.model_validate_json(result.stdout).missing_evidence
+    assert "parser.message_bytes" in EvidenceV1.model_validate_json(result.stdout).missing_codes
     assert result.stderr == b""

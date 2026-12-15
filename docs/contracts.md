@@ -16,6 +16,16 @@ ActionRequest v1 flows Campaign -> Cyber: bounded provider/mailbox/message scope
 reason/risk, mandatory approval requirement and rollback description. It is a
 proposal only; there is deliberately no execution/approved field or action route.
 
+Evidence changes agreed in ADR 0004 (C4-C8): optional `to_address` (personal data,
+covered by C08 redaction and retention), optional `Link.display_text` and
+`Attachment.content_type` (both untrusted text, never resolved or sniffed), and
+`missing_evidence` items as `{code, detail}` with a unique identifier `code` such as
+`sandbox.timeout`; `detail` is optional. A Reason may cite `recipient.to_address`
+only when `to_address` is present. `validate_exchange` rejects a Safe verdict whose
+reasons cite an authentication result that is `unknown` or `not_checked`, or was not
+observed at trusted ingress, or a finding that relies on one (C8). Safe is otherwise
+still allowed when the uncertainty is listed.
+
 Use `model_validate_json` at JSON boundaries and `validate_exchange` to check case
 identity, evidence references, visible uncertainty and the deterministic risk floor.
 Models reject unknown keys, invalid probability ranges, unsupported versions and

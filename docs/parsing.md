@@ -36,12 +36,14 @@ sandbox claim. File callers must supply a regular local file; the worker deadlin
 covers parsing, not a blocked filesystem read or already allocated caller input.
 Concurrent-call admission control belongs to future intake, not this offline API.
 
-Subject, From and Reply-To are decoded untrusted display strings, not verified
-addresses. Duplicate identity or MIME control headers reject that part. Forged
+Subject, From, Reply-To and To are decoded untrusted display strings, not verified
+addresses. To (`to_address`) is personal data; C08 redaction and retention cover it. Duplicate identity or MIME control headers reject that part. Forged
 Authentication-Results never produce trusted authentication signals. Plain and
 HTML alternatives are concatenated in MIME order. HTML is projected to inert text
 with script/style text suppressed; href/src/action HTTP(S) strings and visible
-plain-text URLs are deduplicated. This is neither browser sanitization nor
+plain-text URLs are deduplicated. The first non-empty text inside an `<a href>`
+is kept as `display_text` (whitespace collapsed, at most 2000 characters, otherwise
+`parser.link_text_bytes`). It is untrusted display text and is never resolved. This is neither browser sanitization nor
 canonicalization, URL validation or a complete HTML/URL extractor. Consumers must
 escape all returned fields. Nothing resolves DNS or visits URLs.
 
@@ -50,8 +52,8 @@ byte length and SHA-256 only when the entire payload fits and decodes. Rejected
 payloads are omitted with explicit missing states; a partial hash/size is never
 presented as complete. No attachment is written, opened or executed. Attached
 multipart containers are explicitly unsupported; inline message/rfc822 is
-traversed within the same limits. Media type remains internal because v1 has no
-attachment type field. No incompatible field is added for HTML, QR or headers.
+traversed within the same limits. The declared media type is kept as
+`content_type`; it is untrusted and the content is not sniffed.
 
 Every result records `authentication.not_checked`, `sandbox.not_run`, `qr.not_run`.
 QR extraction is deferred: safely bounding image dimensions, native decoder
@@ -59,7 +61,8 @@ resources and dependencies is outside this change. Thus the QR portion of Issue
 #8's original acceptance remains unfulfilled unless both owners accept this cut.
 Inline-image fixtures prove metadata extraction only.
 
-Static `missing_evidence` codes record limits (`parser.message_bytes`, `parts`,
+`missing_evidence` items are `{code, detail}` (ADR 0004 C7); the parser sets codes
+only. Static codes record limits (`parser.message_bytes`, `parts`,
 `depth`, `body_bytes`, `part_bytes`, `decoded_bytes`, `attachments`, `links`),
 header/boundary/charset/transfer defects and absent fields. `parser.timeout`,
 `parser.worker_failed`, `parser.malformed` return no attacker text on whole-worker

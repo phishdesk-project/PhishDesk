@@ -17,7 +17,14 @@ from phishdesk.checks import (
     run_checks,
 )
 from phishdesk.contracts import EvidenceV1, validate_exchange
-from phishdesk.contracts.v1 import AuthenticationSignal, Finding, Link, Reason, VerdictV1
+from phishdesk.contracts.v1 import (
+    AuthenticationSignal,
+    Finding,
+    Link,
+    MissingEvidence,
+    Reason,
+    VerdictV1,
+)
 from phishdesk.parsing import ParseLimits, parse_eml_file
 
 CASE = UUID("00000000-0000-4000-8000-000000000009")
@@ -95,8 +102,8 @@ def test_reply_to_domain_comparison(sender, reply, mismatch):
 )
 def test_ambiguous_identity_stays_unknown(value):
     result = checked(from_address=value, reply_to=value)
-    assert "c03.sender.unknown" in result.missing_evidence
-    assert "c03.reply_to.unknown" in result.missing_evidence
+    assert "c03.sender.unknown" in result.missing_codes
+    assert "c03.reply_to.unknown" in result.missing_codes
     assert not any(f.check == "c03.reply_to_mismatch" for f in result.findings)
 
 
@@ -165,7 +172,7 @@ def test_url_structure_indicators_are_referenced(url, indicator):
 )
 def test_malformed_urls_never_become_normal_or_safe(url):
     result = checked(url)
-    assert "c03.url.unknown" in result.missing_evidence
+    assert "c03.url.unknown" in result.missing_codes
     assert any(f.check == "c03.url" and f.severity == "Suspicious" for f in result.findings)
 
 
@@ -187,7 +194,7 @@ def test_serialized_authentication_claims_cannot_create_trust(provenance):
     assert result.authentication[0].result == "unknown"
     assert result.authentication[0].provenance == "unverified_header"
     assert result.authentication[0].id == "auth.original"
-    assert "c03.authentication.unverified_header" in result.missing_evidence
+    assert "c03.authentication.unverified_header" in result.missing_codes
     assert not result.findings
 
 
@@ -202,7 +209,7 @@ def test_trusted_ingress_is_a_separate_explicit_boundary(state):
     assert bool(result.findings) == (state == "fail")
     if state == "fail":
         assert result.findings[0].evidence_refs == (result.authentication[2].id,)
-    assert "c03.authentication.spf.not_checked" in result.missing_evidence
+    assert "c03.authentication.spf.not_checked" in result.missing_codes
 
 
 def test_auth_header_is_unverified_even_with_matching_authserv_id():
@@ -244,7 +251,7 @@ def test_body_and_nested_auth_headers_never_become_ingress_evidence():
 )
 def test_unknown_age_never_generates_a_safe_finding(changes, state):
     result = run_checks(evidence(), context=age_context(**changes))
-    assert "c03.domain_age." + state in result.missing_evidence
+    assert "c03.domain_age." + state in result.missing_codes
     assert not any(f.check == "c03.domain_age" for f in result.findings)
 
 
@@ -262,7 +269,7 @@ def test_age_threshold_and_provenance_are_explicit(days, severity):
 
 def test_age_observation_is_host_specific_not_inferred_from_suffix():
     result = run_checks(evidence(from_address="a@login.fablebank.test"), context=age_context())
-    assert "c03.domain_age.not_checked" in result.missing_evidence and not result.findings
+    assert "c03.domain_age.not_checked" in result.missing_codes and not result.findings
 
 
 @pytest.mark.parametrize("path", sorted(FIXTURES.glob("*.eml")), ids=lambda p: p.stem)
@@ -282,7 +289,7 @@ def test_c02_c03_contract_and_mock_verdict_exchange(path):
         "sandbox_state",
     ):
         assert getattr(result, field) == getattr(parsed, field)
-    assert set(parsed.missing_evidence) <= set(result.missing_evidence)
+    assert set(parsed.missing_codes) <= set(result.missing_codes)
     assert EvidenceV1.model_validate_json(result.model_dump_json()) == result
     verdict = VerdictV1(
         case_id=CASE,
@@ -296,7 +303,7 @@ def test_c02_c03_contract_and_mock_verdict_exchange(path):
                 ),
             ),
         ),
-        uncertainty=result.missing_evidence,
+        uncertainty=result.missing_codes,
     )
     validate_exchange(result, verdict)
     if any(f.severity == "Suspicious" for f in result.findings):
@@ -331,7 +338,7 @@ def test_finding_limits_preserve_existing_ids_findings_and_risk():
     )
     result = checked("http://192.0.2.1", findings=existing)
     assert result.findings == existing
-    assert "c03.findings_limit" in result.missing_evidence
+    assert "c03.findings_limit" in result.missing_codes
     assert len(result.authentication) == 3
 
 
@@ -351,7 +358,8 @@ def test_identifier_collision_is_resolved_without_rewriting_input():
 def test_saturated_missing_capacity_fails_closed():
     with pytest.raises(ValueError, match="capacity"):
         run_checks(
-            evidence(missing_evidence=tuple(f"lab.{i}" for i in range(100))), context=CONTEXT
+            evidence(missing_evidence=tuple(MissingEvidence(code=f"lab.{i}") for i in range(100))),
+            context=CONTEXT,
         )
 
 
@@ -405,8 +413,8 @@ def test_parser_failures_and_lower_limits_survive_integration():
     result = check_eml(
         b"x" * 11, case_id=CASE, context=CONTEXT, limits=ParseLimits(message_bytes=10)
     )
-    assert "parser.message_bytes" in result.missing_evidence
-    assert "c03.sender.unknown" in result.missing_evidence
+    assert "parser.message_bytes" in result.missing_codes
+    assert "c03.sender.unknown" in result.missing_codes
     assert result.body_text == "" and not result.findings
 
 
@@ -429,7 +437,7 @@ def test_context_json_roundtrip_is_supported():
 
 @pytest.mark.parametrize("url", ["https://127.1", "https://0177.0.0.1", "https://0x7f000001"])
 def test_noncanonical_numeric_hosts_stay_unknown(url):
-    assert "c03.url.unknown" in checked(url).missing_evidence
+    assert "c03.url.unknown" in checked(url).missing_codes
 
 
 def test_lookalike_subdomain_and_internationalized_sender():
@@ -494,4 +502,4 @@ def test_maximum_observation_budget_and_rejection():
 
 def test_display_comments_and_groups_remain_unknown():
     for value in ("A (comment) <a@one.test>", "Group: <a@one.test>"):
-        assert "c03.sender.unknown" in checked(from_address=value).missing_evidence
+        assert "c03.sender.unknown" in checked(from_address=value).missing_codes

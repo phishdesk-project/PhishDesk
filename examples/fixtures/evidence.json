@@ -18,12 +18,20 @@
   "from_address": "lab@fablebank.test",
   "links": [],
   "missing_evidence": [
-    "Authentication and sandbox checks have not run"
+    {
+      "code": "authentication.not_checked",
+      "detail": "Authentication checks have not run"
+    },
+    {
+      "code": "sandbox.not_run",
+      "detail": "Sandbox checks have not run"
+    }
   ],
   "reply_to": null,
   "sandbox_artifacts": [],
   "sandbox_state": "not_run",
   "schema_version": "evidence.v1",
   "source": "synthetic",
-  "subject": "FableBank lab account reminder"
+  "subject": "FableBank lab account reminder",
+  "to_address": null
 }
