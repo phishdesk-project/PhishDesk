@@ -1,0 +1,8 @@
+{
+  "attempts": 0,
+  "case_id": "00000000-0000-4000-8000-000000000002",
+  "error_code": null,
+  "job_id": "fdd06f09-4421-51de-b32c-fa0b40e2dc78",
+  "max_attempts": 3,
+  "state": "queued"
+}

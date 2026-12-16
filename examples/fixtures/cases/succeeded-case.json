@@ -1,0 +1,61 @@
+{
+  "case_id": "00000000-0000-4000-8000-000000000001",
+  "created_at": "2026-01-01T00:00:00Z",
+  "evidence": {
+    "attachments": [],
+    "authentication": [],
+    "body_text": "Invented message for contract development. No link visits or mailbox actions.",
+    "case_id": "00000000-0000-4000-8000-000000000001",
+    "findings": [
+      {
+        "check": "synthetic_fixture",
+        "confidence": 1.0,
+        "detail": "Deliberately suspicious synthetic lab case",
+        "evidence_refs": [
+          "message.subject"
+        ],
+        "id": "finding.lab",
+        "severity": "Suspicious"
+      }
+    ],
+    "from_address": "lab@fablebank.test",
+    "links": [],
+    "missing_evidence": [
+      "Authentication and sandbox checks have not run"
+    ],
+    "reply_to": null,
+    "sandbox_artifacts": [],
+    "sandbox_state": "not_run",
+    "schema_version": "evidence.v1",
+    "source": "synthetic",
+    "subject": "FableBank lab account reminder"
+  },
+  "source": "synthetic",
+  "status": {
+    "attempts": 1,
+    "case_id": "00000000-0000-4000-8000-000000000001",
+    "error_code": null,
+    "job_id": "875ee2a0-d1b5-552a-ac97-d806a338f4a2",
+    "max_attempts": 3,
+    "state": "succeeded"
+  },
+  "verdict": {
+    "case_id": "00000000-0000-4000-8000-000000000001",
+    "confidence": 0.5,
+    "injection_flags": [],
+    "label": "Suspicious",
+    "model_signals": [],
+    "reasons": [
+      {
+        "evidence_refs": [
+          "finding.lab"
+        ],
+        "summary": "Fixture-only result; no phishing detection has run"
+      }
+    ],
+    "schema_version": "verdict.v1",
+    "uncertainty": [
+      "Synthetic mock only; missing authentication and sandbox evidence"
+    ]
+  }
+}
