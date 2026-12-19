@@ -34,7 +34,7 @@ from collections.abc import Callable
 from email.utils import parseaddr
 from pathlib import Path
 from typing import Any, Literal
-from urllib.parse import urlparse
+from urllib.parse import urlparse, urlsplit
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
@@ -167,7 +167,7 @@ PROMPTS = {"v0": SYSTEM_PROMPT, "v1": SYSTEM_PROMPT_V1}
 
 
 def build_messages(text: str, max_chars: int, version: str = "v0") -> list[dict[str, str]]:
-    body = text[:max_chars].replace("</email>", "</ email>")
+    body = re.sub(r"</\s*email\s*>", "</ email>", text[:max_chars], flags=re.IGNORECASE)
     return [
         {"role": "system", "content": PROMPTS[version]},
         {"role": "user", "content": f"<email>\n{body}\n</email>"},
@@ -178,11 +178,24 @@ def prompt_sha256(version: str = "v0") -> str:
     return hashlib.sha256(PROMPTS[version].encode()).hexdigest()
 
 
-_URL_HOST = re.compile(r"https?://([A-Za-z0-9.-]+)", re.IGNORECASE)
+_URL = re.compile(r"https?://[^\s<>'\")]+", re.IGNORECASE)
 
 
 def _domain(header_value: str) -> str:
     return parseaddr(header_value)[1].rpartition("@")[2].lower()
+
+
+def _link_hosts(text: str) -> set[str]:
+    hosts: set[str] = set()
+    for url in _URL.findall(text):
+        try:
+            # Browsers treat backslashes as path separators in HTTP(S) URLs.
+            host = urlsplit(url.rstrip(",;!").replace("\\", "/")).hostname
+        except ValueError:
+            host = None
+        if host:
+            hosts.add(host.lower().rstrip("."))
+    return hosts
 
 
 def email_view(data: bytes, version: str = "v0") -> str:
@@ -204,13 +217,17 @@ def email_view(data: bytes, version: str = "v0") -> str:
             and part.get_content_disposition() != "attachment"
         ):
             raw_parts.append(str(part.get_content()))
-    hosts = sorted({h.lower().rstrip(".") for h in _URL_HOST.findall("\n".join(raw_parts))})
+    hosts = sorted(_link_hosts("\n".join(raw_parts)))
     attachments = [p.get_filename() or "(unnamed)" for p in msg.iter_attachments()]
     sender, reply_to, to = header("From"), header("Reply-To"), header("To")
     s_dom, r_dom, t_dom = _domain(sender), _domain(reply_to), _domain(to)
 
     def yes_no(flag: bool | None) -> str:
         return "n/a" if flag is None else ("yes" if flag else "no")
+
+    links_external = (
+        any(h != s_dom and not h.endswith("." + s_dom) for h in hosts) if hosts and s_dom else None
+    )
 
     lines = [
         f"From: {sender or '-'}",
@@ -224,8 +241,7 @@ def email_view(data: bytes, version: str = "v0") -> str:
         f"{yes_no(r_dom != s_dom if r_dom and s_dom else None)}",
         f"- Sender domain differs from recipient's domain: "
         f"{yes_no(s_dom != t_dom if s_dom and t_dom else None)}",
-        f"- Links point to a domain other than the sender's: "
-        f"{yes_no(any(not h.endswith(s_dom) for h in hosts) if hosts and s_dom else None)}",
+        f"- Links point to a domain other than the sender's: {yes_no(links_external)}",
         "Message:",
         text,
     ]
