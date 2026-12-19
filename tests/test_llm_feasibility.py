@@ -359,6 +359,21 @@ def test_email_view_v1_for_internal_legitimate_mail(tmp_path):
     assert "Link domains: none" in view and "Attachments: none" in view
 
 
+@pytest.mark.parametrize("punctuation", [b",", b";", b"!"])
+def test_email_view_v1_ignores_trailing_link_punctuation(punctuation):
+    data = b"From: alerts@paypal.test\n\nVisit https://paypal.test" + punctuation
+    view = email_view(data, "v1")
+    assert "Link domains: paypal.test\n" in view
+    assert "Links point to a domain other than the sender's: no" in view
+
+
+def test_email_view_v1_backslash_ends_url_authority():
+    data = b"From: alerts@paypal.test\n\nVisit https://evil.test\\@paypal.test/x"
+    view = email_view(data, "v1")
+    assert "Link domains: evil.test\n" in view
+    assert "Links point to a domain other than the sender's: yes" in view
+
+
 def test_email_view_v1_uses_real_url_host_and_rejects_lookalike_domain():
     data = (
         b"From: Billing <alerts@paypal.test>\n"

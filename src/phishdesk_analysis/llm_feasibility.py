@@ -189,7 +189,8 @@ def _link_hosts(text: str) -> set[str]:
     hosts: set[str] = set()
     for url in _URL.findall(text):
         try:
-            host = urlsplit(url).hostname
+            # Browsers treat backslashes as path separators in HTTP(S) URLs.
+            host = urlsplit(url.rstrip(",;!").replace("\\", "/")).hostname
         except ValueError:
             host = None
         if host:
